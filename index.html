@@ -4,50 +4,928 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ekam's place</title>
+
+  <!-- Fonts: if they fail to load, the browser falls back to the system fonts listed in the CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
   <style>
-    /* CSS goes here. It decides how things look. */
+    /* ---------- 1. COLOURS ----------
+       Variables let us change the whole look by swapping a few values.
+       The swatches on the "vibes" tab change --accent and --bg. */
+    :root {
+      --bg: #f4efe4;
+      --ink: #141414;
+      --accent: #b6f23c;
+      --card: #fffdf7;
+    }
+    [data-theme="pink"]   { --accent: #ff9ec7; --bg: #f7ece8; }
+    [data-theme="blue"]   { --accent: #8fd3ff; --bg: #eaf0f4; }
+    [data-theme="orange"] { --accent: #ffb347; --bg: #f6eddc; }
+
+    /* ---------- 2. BASICS ---------- */
+    * { box-sizing: border-box; }
+
     body {
-      font-family: system-ui, sans-serif;
-      margin: 2rem; background-color: lightgreen
+      margin: 0;
+      font-family: "Space Mono", ui-monospace, monospace;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(0,0,0,.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+      transition: background-color .4s;
     }
-     p {
-       background-color: lightblue
-     }
-    button {
-      font-family: system-ui, sans-serif;
-      background-color: red
+
+    h1, h2, h3 {
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+      margin: 0;
+      line-height: .95;
     }
-    ul {
-      font-family: Georgia, serif
+
+    /* ---------- 3. TICKER ---------- */
+    .ticker {
+      background: var(--ink);
+      color: var(--accent);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: .55rem 0;
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: color .4s;
+    }
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll 22s linear infinite;
+    }
+    @keyframes scroll { to { transform: translateX(-100%); } }
+
+    /* ---------- 4. LAYOUT: sidebar + content ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 1.6rem 1.2rem;
+      border-right: 2px solid var(--ink);
+      background: color-mix(in srgb, var(--bg) 80%, white);
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+
+    .logo {
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 1.9rem;
+      line-height: .95;
+      letter-spacing: -.03em;
+    }
+    .logo em {
+      font-style: normal;
+      background: linear-gradient(transparent 58%, var(--accent) 58% 92%, transparent 92%);
+      transition: background .4s;
+    }
+
+    nav { display: flex; flex-direction: column; gap: .8rem; }
+
+    .tab {
+      font-family: inherit;
+      font-size: .95rem;
+      color: var(--ink);
+      text-align: left;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: .7rem .9rem;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s, background .3s;
+    }
+    .tab:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+    .tab.active {
+      background: var(--accent);
+      transform: translateX(8px);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 700;
+    }
+
+    #clock { margin-top: auto; font-size: .75rem; line-height: 1.5; }
+
+    .content {
+      padding: 2.5rem 2rem 3rem;
+      max-width: 860px;
+      width: 100%;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadein .35s ease; }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ---------- 5. HOME ---------- */
+    .badge {
+      display: inline-block;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: .3rem .9rem;
+      font-size: .8rem;
+      background: var(--accent);
+      transition: background .4s;
+      transform: rotate(-2deg);
+    }
+
+    h1 {
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      margin-top: 1.2rem;
+    }
+
+    .mark {
+      background: linear-gradient(transparent 58%, var(--accent) 58% 92%, transparent 92%);
+      transition: background .4s;
+    }
+
+    .wave {
+      display: inline-block;
+      transform-origin: 70% 70%;
+      animation: wave 2.6s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 60%, 100% { transform: rotate(0); }
+      10%, 30% { transform: rotate(16deg); }
+      20%, 40% { transform: rotate(-10deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    .intro { max-width: 34rem; margin: 1.5rem 0 2.5rem; font-size: 1.05rem; line-height: 1.7; }
+
+    h2 { font-size: 2.2rem; margin-bottom: .6rem; letter-spacing: -.02em; }
+    .sub { margin: 0 0 1.4rem; font-size: .9rem; }
+
+    /* ---------- 6. CARDS & BUTTONS ---------- */
+    .box {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 1.3rem 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .sport {
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      user-select: none;
+    }
+    .sport:nth-child(1) { transform: rotate(-1.5deg); }
+    .sport:nth-child(2) { transform: rotate(1deg); }
+    .sport:nth-child(3) { transform: rotate(-.8deg); }
+    .sport:hover { transform: rotate(0) translateY(-6px); box-shadow: 10px 12px 0 var(--ink); }
+    .sport .icon { font-size: 2.4rem; display: block; margin-bottom: .6rem; }
+    .sport h3 { font-size: 1.7rem; text-transform: capitalize; }
+    .sport p { margin: .5rem 0 0; font-size: .8rem; }
+
+    .btn {
+      font-family: inherit;
+      font-size: .95rem;
+      color: var(--ink);
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: .7rem 1.2rem;
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform .12s, box-shadow .12s, background .4s;
+    }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+
+    .row { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+    .hint { font-size: .8rem; }
+
+    .scoreline { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 1rem; }
+    .scoreline b { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 2rem; }
+    .msg { font-weight: 700; min-height: 1.4em; margin: 0 0 1rem; }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0); }
+      25% { transform: translate(-5px, 2px); }
+      75% { transform: translate(5px, -2px); }
+    }
+
+    /* ---------- 7. CRICKET ---------- */
+    .track {
+      position: relative;
+      height: 84px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: #e9e2d0;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 1.1rem;
+      touch-action: manipulation;
+    }
+    .zone { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+    .z1 { width: 24%; background: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .z4 { width: 16%; background: color-mix(in srgb, var(--accent) 65%, transparent); }
+    .z6 { width: 8%;  background: var(--accent); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+
+    .ball {
+      position: absolute;
+      top: 50%; left: 0;
+      width: 34px; height: 34px;
+      margin: -17px 0 0 -17px;
+      border-radius: 50%;
+      background: #c8202f;
+      border: 2px solid var(--ink);
+    }
+    .ball::after {
+      content: "";
+      position: absolute;
+      inset: 6px 0;
+      border-top: 2px dashed #fff;
+      border-bottom: 2px dashed #fff;
+      opacity: .85;
+    }
+    .track.hit { animation: shake .3s; }
+    .track.out { animation: shake .3s; background: #f3b6b0; }
+
+    /* ---------- 8. MMA ---------- */
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1rem; }
+    .bars span { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+    .hp {
+      height: 20px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #e9e2d0;
+      overflow: hidden;
+      margin-top: .3rem;
+    }
+    .hp i { display: block; height: 100%; width: 100%; transition: width .3s; }
+    .hp.you i { background: var(--accent); }
+    .hp.opp i { background: #c8202f; }
+
+    .ring {
+      min-height: 170px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.5rem, 4.5vw, 2.5rem);
+      transition: background .1s, color .1s;
+    }
+    .ring.wait { background: #2d2d2d; color: #cfcfcf; }
+    .ring.go   { background: var(--accent); color: var(--ink); }
+    .ring.win  { background: var(--accent); color: var(--ink); }
+    .ring.hit  { background: #f3b6b0; color: var(--ink); animation: shake .3s; }
+
+    /* ---------- 9. FOOTBALL ---------- */
+    .pitch {
+      position: relative;
+      height: 230px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background: repeating-linear-gradient(90deg, #4f9a4f 0 40px, #58a458 40px 80px);
+      touch-action: manipulation;
+      margin-bottom: 1rem;
+    }
+    .goal {
+      position: absolute;
+      top: 18px; left: 10%; right: 10%;
+      height: 112px;
+      border: 5px solid #fff;
+      border-bottom: none;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 2px, transparent 2px 11px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 2px, transparent 2px 11px);
+    }
+    .keeper {
+      position: absolute;
+      bottom: 98px; left: 50%;
+      font-size: 2rem;
+      transform: translateX(-50%);
+      transition: left .35s ease-out, transform .35s ease-out;
+    }
+    .fball {
+      position: absolute;
+      bottom: 14px; left: 50%;
+      font-size: 1.7rem;
+      transform: translateX(-50%);
+      transition: left .55s ease-out, bottom .55s cubic-bezier(.2,.8,.3,1), transform .55s, opacity .55s;
+    }
+    .aim {
+      position: absolute;
+      top: 52px; left: 50%;
+      font-size: 1.6rem;
+      transform: translateX(-50%);
+      visibility: hidden;
+    }
+    .power {
+      position: relative;
+      height: 22px;
+      border: 2px solid var(--ink);
+      border-radius: 11px;
+      background: #e9e2d0;
+      margin-bottom: 1rem;
+    }
+    .sweet {
+      position: absolute; top: 0; bottom: 0;
+      left: 55%; width: 33%;
+      background: var(--accent);
+      border-left: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+    }
+    .pin {
+      position: absolute;
+      top: -5px; bottom: -5px;
+      width: 6px; margin-left: -3px;
+      background: var(--ink);
+      border-radius: 3px;
+      left: 0;
+      visibility: hidden;
+    }
+
+    /* ---------- 10. VIBES ---------- */
+    .swatches { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 2.8rem; height: 2.8rem;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform .12s;
+    }
+    .swatch:hover { transform: scale(1.12) rotate(8deg); }
+    .swatch[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .stack { display: flex; flex-direction: column; gap: 1.6rem; }
+
+    /* ---------- 11. PHONES ---------- */
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: sticky; top: 0; z-index: 5;
+        height: auto;
+        flex-direction: row;
+        padding: .7rem .8rem;
+        border-right: none;
+        border-bottom: 2px solid var(--ink);
+        overflow-x: auto;
+      }
+      .logo, #clock { display: none; }
+      nav { flex-direction: row; }
+      .tab { white-space: nowrap; padding: .55rem .8rem; font-size: .85rem; }
+      .tab.active { transform: translateY(3px); }
+      .content { padding: 1.8rem 1.1rem 3rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
+
 <body>
-  <!-- HTML goes here. It decides what's on the page. -->
-  <h1>Hi I'm Ekam 😀</h1>
-  <p>I am a student in VJC. I am currently at SUTD.</p>
-  <p>This is my first website. I have never bought a domain before</p>
-  <p>These are some of my favorite sports:</p>
-  <ul>
-    <li>cricket</li>
-    <li>mma</li>
-    <li>football</li>
-  </ul>
-  <a href="https://instagram.com">A surprise</a>
-  <p></p>
-<button data-color="lightpink">press me</button>
-<p></p>
-<button data-color="lightgreen">now press me</button>
+
+  <div class="ticker" aria-hidden="true">
+    <span>first website ✦ sutd ✦ cricket ✦ mma ✦ football ✦ built from scratch ✦ first website ✦ sutd ✦ cricket ✦ mma ✦ football ✦ built from scratch</span>
+  </div>
+
+  <div class="layout">
+
+    <!-- ===== SIDEBAR: the tabs ===== -->
+    <aside class="sidebar">
+      <div class="logo">ekam's<br><em>place</em></div>
+      <nav>
+        <button class="tab" data-tab="home">🏠 home</button>
+        <button class="tab" data-tab="cricket">🏏 cricket</button>
+        <button class="tab" data-tab="mma">🥊 mma</button>
+        <button class="tab" data-tab="football">⚽ football</button>
+        <button class="tab" data-tab="vibes">🎨 vibes</button>
+      </nav>
+      <div id="clock">…</div>
+    </aside>
+
+    <main class="content">
+
+      <!-- ===== HOME ===== -->
+      <section class="panel" id="panel-home">
+        <span class="badge">📍 currently at SUTD, Singapore</span>
+        <h1>Hi, I'm <span class="mark">Ekam</span> <span class="wave">👋</span></h1>
+        <p class="intro">
+          Welcome to my place on the internet. This is my very first website,
+          and I haven't even bought a domain yet. Everything here is typed by hand.
+          Each sport I like has its own mini-game. Pick one:
+        </p>
+        <div class="grid">
+          <div class="box sport" data-go="cricket">
+            <span class="icon">🏏</span><h3>cricket</h3><p>timing game →</p>
+          </div>
+          <div class="box sport" data-go="mma">
+            <span class="icon">🥊</span><h3>mma</h3><p>reflex fight →</p>
+          </div>
+          <div class="box sport" data-go="football">
+            <span class="icon">⚽</span><h3>football</h3><p>penalty shootout →</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CRICKET ===== -->
+      <section class="panel" id="panel-cricket">
+        <h2>Cricket 🏏</h2>
+        <p class="sub">Swing when the ball is over the glowing zone. Miss it and you're out.</p>
+        <div class="box">
+          <div class="scoreline">
+            <span>runs <b id="runs">0</b></span>
+            <span>best <b id="best">0</b></span>
+          </div>
+          <p class="msg" id="cMsg">hit start to face your first ball</p>
+          <div class="track" id="track">
+            <div class="zone z1"></div>
+            <div class="zone z4"></div>
+            <div class="zone z6"></div>
+            <div class="ball" id="ball"></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="swing">start</button>
+            <span class="hint">tap the strip or press space. Middle = six, then four, then a single.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MMA ===== -->
+      <section class="panel" id="panel-mma">
+        <h2>MMA 🥊</h2>
+        <p class="sub">Wait for the opponent to swing, then counter as fast as you can. Too early and you flinch. Too slow and you get clipped.</p>
+        <div class="box">
+          <div class="bars">
+            <div><span>you</span><div class="hp you"><i id="hpYou"></i></div></div>
+            <div><span>opponent</span><div class="hp opp"><i id="hpOpp"></i></div></div>
+          </div>
+          <div class="ring" id="ring"><div id="ringText">press start</div></div>
+          <div class="row">
+            <button class="btn" id="mmaBtn">start fight</button>
+            <span class="hint">last: <b id="rt">–</b> · fastest: <b id="rtBest">–</b> · tap the ring or press space</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== FOOTBALL ===== -->
+      <section class="panel" id="panel-football">
+        <h2>Football ⚽</h2>
+        <p class="sub">Five penalties. Tap once to lock your aim, tap again to set the power. Keep it in the green zone.</p>
+        <div class="box">
+          <div class="scoreline">
+            <span>goals <b id="goals">0</b></span>
+            <span>kick <b id="kick">0</b>/5</span>
+            <span>best <b id="fbBest">0</b></span>
+          </div>
+          <p class="msg" id="fbMsg">press start to take a penalty</p>
+          <div class="pitch" id="pitch">
+            <div class="goal"></div>
+            <div class="keeper" id="keeper">🧤</div>
+            <div class="aim" id="aim">🎯</div>
+            <div class="fball" id="fball">⚽</div>
+          </div>
+          <div class="power"><div class="sweet"></div><div class="pin" id="pin"></div></div>
+          <div class="row">
+            <button class="btn" id="fbBtn">start</button>
+            <span class="hint">too hard goes over the bar, too soft gets saved, and the very edges go wide.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIBES ===== -->
+      <section class="panel" id="panel-vibes">
+        <h2>Vibes 🎨</h2>
+        <p class="sub">Make the whole site yours.</p>
+        <div class="stack">
+          <div class="box">
+            <p style="margin-top:0">Pick a colour and the whole page changes:</p>
+            <div class="swatches">
+              <button class="swatch" data-theme="lime"   style="background:#b6f23c" aria-label="lime theme"></button>
+              <button class="swatch" data-theme="pink"   style="background:#ff9ec7" aria-label="pink theme"></button>
+              <button class="swatch" data-theme="blue"   style="background:#8fd3ff" aria-label="blue theme"></button>
+              <button class="swatch" data-theme="orange" style="background:#ffb347" aria-label="orange theme"></button>
+            </div>
+          </div>
+          <div>
+            <a class="btn" href="https://instagram.com" target="_blank" rel="noopener">a surprise →</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <script>
-    // JavaScript goes here. It makes things happen.
-    const buttons = document.querySelectorAll("button")
-buttons.forEach((button) => {
-  button.addEventListener("click", () => {
-    document.body.style.backgroundColor = button.dataset.color;
-  });
-});
+    // =====================================================
+    // TABS
+    // The URL hash (like #cricket) decides which panel shows,
+    // so refreshing the page keeps you on the same tab.
+    // =====================================================
+    const tabs = document.querySelectorAll(".tab");
+    const panels = document.querySelectorAll(".panel");
 
+    function show(name) {
+      if (!document.getElementById("panel-" + name)) name = "home";
+      panels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+      // switching tabs resets every game so nothing keeps running in the background
+      cricketStop(); mmaStop(); fbStop();
+      if (document.activeElement) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    }
+
+    tabs.forEach((t) => t.addEventListener("click", () => { location.hash = t.dataset.tab; }));
+    document.querySelectorAll("[data-go]").forEach((c) =>
+      c.addEventListener("click", () => { location.hash = c.dataset.go; })
+    );
+    window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    // space bar controls whichever game tab is open
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" || e.target.closest("button")) return;
+      const open = document.querySelector(".panel.active").id;
+      if (open === "panel-cricket") { e.preventDefault(); cricketAction(); }
+      if (open === "panel-mma") { e.preventDefault(); mmaAction(); }
+      if (open === "panel-football") { e.preventDefault(); fbAction(); }
+    });
+
+    // =====================================================
+    // THEMES
+    // =====================================================
+    const swatches = document.querySelectorAll(".swatch");
+
+    function setTheme(name) {
+      document.documentElement.setAttribute("data-theme", name);
+      swatches.forEach((s) => s.setAttribute("aria-pressed", s.dataset.theme === name));
+      try { localStorage.setItem("theme", name); } catch (e) {}
+    }
+    swatches.forEach((s) => s.addEventListener("click", () => setTheme(s.dataset.theme)));
+
+    let savedTheme = "lime";
+    try { savedTheme = localStorage.getItem("theme") || "lime"; } catch (e) {}
+    setTheme(savedTheme);
+
+    // =====================================================
+    // CRICKET GAME
+    // The ball's position is a number from 0 to 100 (percent across the strip).
+    // requestAnimationFrame calls loop() every screen refresh (~60 times a second).
+    // =====================================================
+    const track = document.getElementById("track");
+    const ball = document.getElementById("ball");
+    const runsEl = document.getElementById("runs");
+    const bestEl = document.getElementById("best");
+    const cMsg = document.getElementById("cMsg");
+    const swingBtn = document.getElementById("swing");
+
+    let pos = 0, runs = 0, best = 0, playing = false, lastTime = 0;
+    try { best = Number(localStorage.getItem("best")) || 0; } catch (e) {}
+    bestEl.textContent = best;
+
+    function flash(el, className) {
+      el.classList.remove("hit", "out");
+      void el.offsetWidth;               // tiny trick so the animation can replay
+      el.classList.add(className);
+    }
+
+    function loop(time) {
+      if (!playing) return;
+      const dt = (time - lastTime) / 1000;
+      lastTime = time;
+      const speed = Math.min(55 + runs * 1.2, 150);  // ball gets faster as you score
+      pos += speed * dt;
+      if (pos > 100) pos = 0;
+      ball.style.left = pos + "%";
+      requestAnimationFrame(loop);
+    }
+
+    function cricketAction() {
+      if (!playing) {
+        playing = true; pos = 0; runs = 0;
+        runsEl.textContent = 0;
+        cMsg.textContent = "here it comes...";
+        swingBtn.textContent = "swing!";
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+        return;
+      }
+      const off = Math.abs(pos - 50);    // distance from the middle
+      let scored = 0;
+      if (off <= 4) { scored = 6; cMsg.textContent = "SIX! 🚀"; }
+      else if (off <= 8) { scored = 4; cMsg.textContent = "FOUR! 🔥"; }
+      else if (off <= 12) { scored = 1; cMsg.textContent = "a single, keep going"; }
+
+      if (scored > 0) {
+        runs += scored;
+        runsEl.textContent = runs;
+        flash(track, "hit");
+        if (runs > best) {
+          best = runs;
+          bestEl.textContent = best;
+          try { localStorage.setItem("best", best); } catch (e) {}
+        }
+        pos = 0;
+      } else {
+        cMsg.textContent = "OUT! You scored " + runs + ". Press start to go again.";
+        flash(track, "out");
+        playing = false;
+        swingBtn.textContent = "start";
+      }
+    }
+
+    function cricketStop() {
+      playing = false;
+      pos = 0;
+      ball.style.left = "0%";
+      cMsg.textContent = "hit start to face your first ball";
+      swingBtn.textContent = "start";
+    }
+
+    swingBtn.addEventListener("click", cricketAction);
+    track.addEventListener("pointerdown", () => { if (playing) cricketAction(); });
+
+    // =====================================================
+    // MMA GAME (reaction time)
+    // States: idle -> wait (random delay) -> go (counter now!) -> between (result shown)
+    // =====================================================
+    const ring = document.getElementById("ring");
+    const ringText = document.getElementById("ringText");
+    const hpYou = document.getElementById("hpYou");
+    const hpOpp = document.getElementById("hpOpp");
+    const rtEl = document.getElementById("rt");
+    const rtBestEl = document.getElementById("rtBest");
+    const mmaBtn = document.getElementById("mmaBtn");
+
+    let mState = "idle", youHp = 100, oppHp = 100, goTime = 0;
+    let tWait, tSlow, tNext;
+    let rtBest = 0;
+    try { rtBest = Number(localStorage.getItem("rtBest")) || 0; } catch (e) {}
+    if (rtBest) rtBestEl.textContent = rtBest + " ms";
+
+    function setBars() {
+      hpYou.style.width = Math.max(youHp, 0) + "%";
+      hpOpp.style.width = Math.max(oppHp, 0) + "%";
+    }
+    function setRing(text, cls) {
+      ringText.textContent = text;
+      ring.className = "ring " + (cls || "");
+    }
+
+    function mmaRound() {
+      mState = "wait";
+      setRing("get ready…", "wait");
+      mmaBtn.textContent = "counter!";
+      // the opponent swings after a random 1 to 3 second wait
+      tWait = setTimeout(() => {
+        mState = "go";
+        goTime = performance.now();
+        setRing("COUNTER! 🥊", "go");
+        // if you take longer than 0.65s, he lands it
+        tSlow = setTimeout(() => {
+          mState = "between";
+          youHp -= 25;
+          setBars();
+          setRing("too slow, you got clipped 😵", "hit");
+          mmaAfterRound();
+        }, 650);
+      }, 1000 + Math.random() * 2000);
+    }
+
+    function mmaAfterRound() {
+      if (oppHp <= 0) {
+        mState = "over"; setRing("KO! you win 🏆", "win"); mmaBtn.textContent = "fight again"; return;
+      }
+      if (youHp <= 0) {
+        mState = "over"; setRing("knocked out... try again 😵", "hit"); mmaBtn.textContent = "fight again"; return;
+      }
+      tNext = setTimeout(mmaRound, 1300);
+    }
+
+    function mmaAction() {
+      if (mState === "idle" || mState === "over") {
+        youHp = oppHp = 100;
+        setBars();
+        rtEl.textContent = "–";
+        mmaRound();
+      } else if (mState === "wait") {
+        clearTimeout(tWait);
+        mState = "between";
+        youHp -= 20;
+        setBars();
+        setRing("too early, you flinched! 😬", "hit");
+        mmaAfterRound();
+      } else if (mState === "go") {
+        clearTimeout(tSlow);
+        const rt = Math.round(performance.now() - goTime);   // your reaction time in ms
+        mState = "between";
+        const dmg = rt < 250 ? 34 : rt < 350 ? 25 : 18;     // faster = more damage
+        oppHp -= dmg;
+        setBars();
+        rtEl.textContent = rt + " ms";
+        if (!rtBest || rt < rtBest) {
+          rtBest = rt;
+          rtBestEl.textContent = rt + " ms";
+          try { localStorage.setItem("rtBest", rt); } catch (e) {}
+        }
+        const label = rt < 250 ? "lightning! 💥" : rt < 350 ? "clean counter 👊" : "got one in";
+        setRing(label + " (−" + dmg + ")", "win");
+        mmaAfterRound();
+      }
+    }
+
+    function mmaStop() {
+      clearTimeout(tWait); clearTimeout(tSlow); clearTimeout(tNext);
+      mState = "idle";
+      youHp = oppHp = 100;
+      setBars();
+      setRing("press start");
+      mmaBtn.textContent = "start fight";
+    }
+
+    mmaBtn.addEventListener("click", mmaAction);
+    ring.addEventListener("pointerdown", () => { if (mState === "wait" || mState === "go") mmaAction(); });
+
+    // =====================================================
+    // FOOTBALL GAME (penalties)
+    // Stage 1: a target slides across the goal, tap to lock your aim.
+    // Stage 2: a power pin slides back and forth, tap to shoot.
+    // =====================================================
+    const pitch = document.getElementById("pitch");
+    const fball = document.getElementById("fball");
+    const keeper = document.getElementById("keeper");
+    const aimEl = document.getElementById("aim");
+    const pin = document.getElementById("pin");
+    const fbMsg = document.getElementById("fbMsg");
+    const goalsEl = document.getElementById("goals");
+    const kickEl = document.getElementById("kick");
+    const fbBestEl = document.getElementById("fbBest");
+    const fbBtn = document.getElementById("fbBtn");
+
+    let fStage = "idle", kicks = 0, goals = 0;
+    let aimVal = 50, aimLocked = 50, powerVal = 0, pT0 = 0, raf = 0, tFb;
+    let fbBest = 0;
+    try { fbBest = Number(localStorage.getItem("fbBest")) || 0; } catch (e) {}
+    fbBestEl.textContent = fbBest;
+
+    function fbFrame(now) {
+      if (fStage === "aim") {
+        aimVal = 50 + 48 * Math.sin(now / 1000 * 3);              // slides between 2 and 98
+        aimEl.style.left = (10 + aimVal * 0.8) + "%";             // the goal covers 10% to 90% of the pitch
+      } else if (fStage === "power") {
+        powerVal = 50 + 50 * Math.sin((now - pT0) / 1000 * 3.6 - Math.PI / 2);  // starts at 0
+        pin.style.left = powerVal + "%";
+      }
+      raf = requestAnimationFrame(fbFrame);
+    }
+
+    // put the ball and keeper back instantly (no animation)
+    function fbReset() {
+      [fball, keeper].forEach((el) => (el.style.transition = "none"));
+      fball.style.left = "50%";
+      fball.style.bottom = "14px";
+      fball.style.opacity = 1;
+      fball.style.transform = "translateX(-50%) scale(1)";
+      keeper.style.left = "50%";
+      keeper.style.transform = "translateX(-50%) rotate(0deg)";
+      void fball.offsetWidth;
+      [fball, keeper].forEach((el) => (el.style.transition = ""));
+    }
+
+    function nextKick() {
+      fbReset();
+      fStage = "aim";
+      kickEl.textContent = kicks + 1;
+      fbMsg.textContent = "tap to lock your aim";
+      fbBtn.textContent = "aim";
+      aimEl.style.visibility = "visible";
+      pin.style.visibility = "hidden";
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fbFrame);
+    }
+
+    function shoot() {
+      fStage = "shot";
+      cancelAnimationFrame(raf);
+      fbBtn.textContent = "...";
+
+      const aim = aimLocked, power = powerVal;
+      const zone = aim < 34 ? 0 : aim > 66 ? 2 : 1;      // 0 = left, 1 = middle, 2 = right
+      let dive = Math.floor(Math.random() * 3);           // keeper guesses randomly
+      let x = 10 + aim * 0.8, y = 118, fade = false, isGoal = false, text;
+
+      if (aim < 8 || aim > 92) { text = "wide! so close 😬"; x = aim < 50 ? 3 : 97; }
+      else if (power > 88) { text = "skied it over the bar! 🚀"; y = 250; fade = true; }
+      else if (power < 55) { text = "too weak, easy save 🧤"; y = 70; dive = zone; }
+      else if (dive === zone) { text = "saved! great dive 🧤"; }
+      else { text = "GOAL! ⚽🔥"; isGoal = true; }
+
+      fball.style.left = x + "%";
+      fball.style.bottom = y + "px";
+      fball.style.transform = "translateX(-50%) scale(.7)";
+      if (fade) fball.style.opacity = 0;
+      keeper.style.left = [23, 50, 77][dive] + "%";
+      keeper.style.transform = "translateX(-50%) rotate(" + [-55, 0, 55][dive] + "deg)";
+
+      if (isGoal) { goals++; goalsEl.textContent = goals; }
+      fbMsg.textContent = text;
+
+      tFb = setTimeout(() => {
+        kicks++;
+        if (kicks < 5) { nextKick(); return; }
+        fStage = "over";
+        aimEl.style.visibility = "hidden";
+        fbMsg.textContent = "full time: " + goals + "/5" + (goals === 5 ? " perfect! 🏆" : "");
+        fbBtn.textContent = "play again";
+        if (goals > fbBest) {
+          fbBest = goals;
+          fbBestEl.textContent = fbBest;
+          try { localStorage.setItem("fbBest", fbBest); } catch (e) {}
+        }
+      }, 1700);
+    }
+
+    function fbAction() {
+      if (fStage === "idle" || fStage === "over") {
+        kicks = 0; goals = 0;
+        goalsEl.textContent = 0;
+        nextKick();
+      } else if (fStage === "aim") {
+        aimLocked = aimVal;
+        fStage = "power";
+        pT0 = performance.now();
+        pin.style.visibility = "visible";
+        fbMsg.textContent = "now tap to set the power (green zone!)";
+        fbBtn.textContent = "shoot!";
+      } else if (fStage === "power") {
+        shoot();
+      }
+    }
+
+    function fbStop() {
+      clearTimeout(tFb);
+      cancelAnimationFrame(raf);
+      fStage = "idle";
+      kicks = 0; goals = 0;
+      goalsEl.textContent = 0;
+      kickEl.textContent = 0;
+      fbReset();
+      aimEl.style.visibility = "hidden";
+      pin.style.visibility = "hidden";
+      fbMsg.textContent = "press start to take a penalty";
+      fbBtn.textContent = "start";
+    }
+
+    fbBtn.addEventListener("click", fbAction);
+    pitch.addEventListener("pointerdown", () => { if (fStage === "aim" || fStage === "power") fbAction(); });
+
+    // =====================================================
+    // LIVE SINGAPORE CLOCK
+    // =====================================================
+    const clock = document.getElementById("clock");
+    function tick() {
+      const time = new Date().toLocaleTimeString("en-SG", {
+        timeZone: "Asia/Singapore",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+      });
+      clock.textContent = "🕒 " + time + " in Singapore";
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // start on whichever tab the URL points to
+    show(location.hash.slice(1) || "home");
   </script>
 </body>
 </html>
