@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ekam's place</title>
+  <style>
+    /* CSS goes here. It decides how things look. */
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 2rem; background-color: lightgreen
+    }
+     p {
+       background-color: lightblue
+     }
+    button {
+      font-family: system-ui, sans-serif;
+      background-color: red
+    }
+    ul {
+      font-family: Georgia, serif
+    }
+  </style>
+</head>
+<body>
+  <!-- HTML goes here. It decides what's on the page. -->
+  <h1>Hi I'm Ekam 😀</h1>
+  <p>I am a student in VJC. I am currently at SUTD.</p>
+  <p>This is my first website. I have never bought a domain before</p>
+  <p>These are some of my favorite sports:</p>
+  <ul>
+    <li>cricket</li>
+    <li>mma</li>
+    <li>football</li>
+  </ul>
+  <a href="https://instagram.com">A surprise</a>
+  <p></p>
+<button data-color="lightpink">press me</button>
+<p></p>
+<button data-color="lightgreen">now press me</button>
+
+  <script>
+    // JavaScript goes here. It makes things happen.
+    const buttons = document.querySelectorAll("button")
+buttons.forEach((button) => {
+  button.addEventListener("click", () => {
+    document.body.style.backgroundColor = button.dataset.color;
+  });
+});
+
+  </script>
+</body>
+</html>
